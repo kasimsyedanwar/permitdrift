@@ -1,0 +1,10 @@
+{
+  "name": "permitdrift",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AI agent authorization and enforcement verification platform.",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24.18.0 <25"
+  }
+}

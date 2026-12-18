@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Testing and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+
+# Temporary files and caches
+tmp/
+temp/
+.cache/
+.vite/
+
+# PermitDrift local runtime data
+.permitdrift/
+
+# Local AI agent configuration
+.codex/
+.claude/
+.cursor/
+.mcp.json
+
+# Credentials and private keys
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AWS CDK generated output
+cdk.out/
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
