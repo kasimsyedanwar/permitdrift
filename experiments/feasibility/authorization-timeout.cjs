@@ -11,10 +11,7 @@ function mockAuthorization(delayMs) {
   });
 }
 
-async function authorizeWithTimeout(
-  authorizationRequest,
-  timeoutMs
-) {
+async function authorizeWithTimeout(authorizationRequest, timeoutMs) {
   let timer;
 
   const timeout = new Promise((_, reject) => {
@@ -24,10 +21,7 @@ async function authorizeWithTimeout(
   });
 
   try {
-    const decision = await Promise.race([
-      authorizationRequest,
-      timeout
-    ]);
+    const decision = await Promise.race([authorizationRequest, timeout]);
 
     return decision === "ALLOW" ? "ALLOW" : "DENY";
   } catch {
@@ -38,19 +32,13 @@ async function authorizeWithTimeout(
 }
 
 test("Fast authorization allows execution", async () => {
-  const result = await authorizeWithTimeout(
-    mockAuthorization(50),
-    1000
-  );
+  const result = await authorizeWithTimeout(mockAuthorization(50), 1000);
 
   assert.equal(result, "ALLOW");
 });
 
 test("Slow authorization triggers denial", async () => {
-  const result = await authorizeWithTimeout(
-    mockAuthorization(1000),
-    100
-  );
+  const result = await authorizeWithTimeout(mockAuthorization(1000), 100);
 
   assert.equal(result, "DENY");
 });
@@ -58,17 +46,14 @@ test("Slow authorization triggers denial", async () => {
 test("Rejected authorization triggers denial", async () => {
   const result = await authorizeWithTimeout(
     Promise.reject(new Error("Service unavailable")),
-    1000
+    1000,
   );
 
   assert.equal(result, "DENY");
 });
 
 test("Unknown decision triggers denial", async () => {
-  const result = await authorizeWithTimeout(
-    Promise.resolve("UNKNOWN"),
-    1000
-  );
+  const result = await authorizeWithTimeout(Promise.resolve("UNKNOWN"), 1000);
 
   assert.equal(result, "DENY");
 });
@@ -92,50 +77,48 @@ const responseTests = [
   {
     name: "Valid ALLOW",
     input: { decision: "ALLOW" },
-    expected: "ALLOW"
+    expected: "ALLOW",
   },
   {
     name: "Valid DENY",
     input: { decision: "DENY" },
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Unknown decision",
     input: { decision: "UNKNOWN" },
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Missing decision",
     input: {},
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Null response",
     input: null,
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Boolean decision",
     input: { decision: true },
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Array response",
     input: [],
-    expected: "DENY"
+    expected: "DENY",
   },
   {
     name: "Lowercase allow",
     input: { decision: "allow" },
-    expected: "DENY"
-  }
+    expected: "DENY",
+  },
 ];
 
 for (const testCase of responseTests) {
   test(testCase.name, () => {
-    const result = validateAuthorizationResponse(
-      testCase.input
-    );
+    const result = validateAuthorizationResponse(testCase.input);
 
     assert.equal(result, testCase.expected);
   });

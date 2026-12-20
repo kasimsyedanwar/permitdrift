@@ -8,10 +8,28 @@
     "node": ">=24.18.0 <25"
   },
   "scripts": {
-    "test": "pnpm run test:feasibility",
+    "test": "pnpm run test:feasibility && pnpm run test:unit",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
     "test:feasibility": "node --test experiments/feasibility/hook.test.cjs experiments/feasibility/authorization-timeout.cjs experiments/feasibility/copilot-lab/copilot-hook.test.cjs",
     "test:codex": "node --test experiments/feasibility/hook.test.cjs",
     "test:copilot": "node --test experiments/feasibility/copilot-lab/copilot-hook.test.cjs",
-    "test:authorization": "node --test experiments/feasibility/authorization-timeout.cjs"
+    "test:authorization": "node --test experiments/feasibility/authorization-timeout.cjs",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --project tsconfig.base.json --noEmit",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "^5.1.2"
   }
 }

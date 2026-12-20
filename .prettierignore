@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Test coverage
+coverage/
+test-results/
+playwright-report/
+
+# Generated files
+pnpm-lock.yaml
+cdk.out/
+
+# Runtime data
+.permitdrift/
+logs/
+*.log
+*.jsonl
+
+# Internal documentation
+docs/
+
+# Temporary files
+tmp/
+temp/
+.cache/

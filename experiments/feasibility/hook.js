@@ -17,14 +17,10 @@ function writeDiagnostic(stage, details = {}) {
     timestamp: new Date().toISOString(),
     processId: process.pid,
     stage,
-    ...details
+    ...details,
   };
 
-  fs.appendFileSync(
-    logPath,
-    JSON.stringify(record) + "\n",
-    "utf8"
-  );
+  fs.appendFileSync(logPath, JSON.stringify(record) + "\n", "utf8");
 }
 
 // Read input with a maximum size of 64 KiB
@@ -39,7 +35,7 @@ function readInput() {
       buffer,
       totalBytes,
       buffer.length - totalBytes,
-      null
+      null,
     );
 
     if (bytesRead === 0) {
@@ -58,32 +54,20 @@ function readInput() {
 
 // Validate JSON objects
 function isJsonObject(value) {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value)
-  );
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // Validate non-empty strings
 function isNonEmptyString(value) {
-  return (
-    typeof value === "string" &&
-    value.trim().length > 0
-  );
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 // Read laboratory simulation configuration
 function readSimulation() {
   try {
-    const config = JSON.parse(
-      fs.readFileSync(simulationPath, "utf8")
-    );
+    const config = JSON.parse(fs.readFileSync(simulationPath, "utf8"));
 
-    if (
-      isJsonObject(config) &&
-      typeof config.simulateOutage === "boolean"
-    ) {
+    if (isJsonObject(config) && typeof config.simulateOutage === "boolean") {
       return config.simulateOutage;
     }
   } catch {
@@ -146,7 +130,7 @@ try {
 
   writeDiagnostic("HOOK_STARTED", {
     configValid: simulateOutage !== null,
-    outageEnabled: simulateOutage
+    outageEnabled: simulateOutage,
   });
 
   const input = readInput();
@@ -158,8 +142,7 @@ try {
   writeDiagnostic("INPUT_VALIDATED", {
     isPreToolUse: event.hook_event_name === "PreToolUse",
     isBash: event.tool_name === "Bash",
-    matchesAllowedCommand:
-      event.tool_input.command === allowedCommand
+    matchesAllowedCommand: event.tool_input.command === allowedCommand,
   });
 
   let decision = "DENY";
@@ -173,14 +156,15 @@ try {
   } catch {
     authorizationFailed = true;
 
-    denialReason = simulateOutage === null
-      ? "Invalid simulation configuration."
-      : "PermitDrift authorization unavailable.";
+    denialReason =
+      simulateOutage === null
+        ? "Invalid simulation configuration."
+        : "PermitDrift authorization unavailable.";
   }
 
   writeDiagnostic("AUTHORIZATION", {
     decision,
-    authorizationFailed
+    authorizationFailed,
   });
 
   let response = {};
@@ -190,26 +174,25 @@ try {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: denialReason
-      }
+        permissionDecisionReason: denialReason,
+      },
     };
   }
 
   // Send the authorization response to Codex
   process.stdout.write(JSON.stringify(response));
-
 } catch {
   process.exitCode = 2;
 
   try {
     writeDiagnostic("PROCESSING_FAILED", {
-      decision: "DENY"
+      decision: "DENY",
     });
   } catch {
     // Preserve the blocking exit code if logging fails.
   }
 
   process.stderr.write(
-    "PermitDrift blocked the operation because processing failed.\n"
+    "PermitDrift blocked the operation because processing failed.\n",
   );
 }

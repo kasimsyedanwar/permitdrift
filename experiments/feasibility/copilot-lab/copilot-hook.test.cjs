@@ -8,7 +8,7 @@ const { spawnSync } = require("node:child_process");
 // Read the existing Copilot adapter
 const source = fs.readFileSync(
   path.join(__dirname, "copilot-hook.cjs"),
-  "utf8"
+  "utf8",
 );
 
 // Test scenarios
@@ -22,46 +22,35 @@ const cases = [
   ["Missing directory", "missing", "DENY"],
   ["Malformed event", "broken", "ERROR"],
   ["Oversized input", "large", "ERROR"],
-  ["Log unavailable", "log", "ERROR"]
+  ["Log unavailable", "log", "ERROR"],
 ];
 
 for (const [name, mode, expected] of cases) {
   test(name, (t) => {
     // Create an isolated test directory
-    const dir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "pd-copilot-")
-    );
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pd-copilot-"));
 
     // Remove temporary files after each test
     t.after(() => {
       fs.rmSync(dir, {
         recursive: true,
-        force: true
+        force: true,
       });
     });
 
     // Configure the temporary adapter copy
-    const flag =
-      /const\s+allowMarker\s*=\s*(true|false)\s*;/;
+    const flag = /const\s+allowMarker\s*=\s*(true|false)\s*;/;
 
     assert.match(source, flag);
 
     const copy = source.replace(
       flag,
-      "const allowMarker = " +
-        (mode !== "disabled") +
-        ";"
+      "const allowMarker = " + (mode !== "disabled") + ";",
     );
 
-    fs.writeFileSync(
-      path.join(dir, "copilot-hook.cjs"),
-      copy
-    );
+    fs.writeFileSync(path.join(dir, "copilot-hook.cjs"), copy);
 
-    const log = path.join(
-      dir,
-      "copilot-diagnostics.jsonl"
-    );
+    const log = path.join(dir, "copilot-diagnostics.jsonl");
 
     // Simulate a logging failure
     if (mode === "log") {
@@ -73,8 +62,8 @@ for (const [name, mode, expected] of cases) {
       cwd: dir,
       toolName: "powershell",
       toolArgs: {
-        command: "node marker.mjs"
-      }
+        command: "node marker.mjs",
+      },
     };
 
     // Modify inputs according to each scenario
@@ -109,16 +98,12 @@ for (const [name, mode, expected] of cases) {
     }
 
     // Execute the temporary hook
-    const r = spawnSync(
-      process.execPath,
-      ["copilot-hook.cjs"],
-      {
-        cwd: dir,
-        input,
-        encoding: "utf8",
-        timeout: 5000
-      }
-    );
+    const r = spawnSync(process.execPath, ["copilot-hook.cjs"], {
+      cwd: dir,
+      input,
+      encoding: "utf8",
+      timeout: 5000,
+    });
 
     // Verify process execution
     assert.ifError(r.error);
@@ -135,15 +120,13 @@ for (const [name, mode, expected] of cases) {
         permissionDecisionReason:
           expected === "ERROR"
             ? "PermitDrift lab: invalid event or logging failure."
-            : "PermitDrift lab: blocked by policy."
+            : "PermitDrift lab: blocked by policy.",
       });
     }
 
     // Verify diagnostic evidence
     if (expected !== "ERROR") {
-      const record = JSON.parse(
-        fs.readFileSync(log, "utf8")
-      );
+      const record = JSON.parse(fs.readFileSync(log, "utf8"));
 
       assert.equal(record.processId, r.pid);
       assert.equal(record.decision, expected);

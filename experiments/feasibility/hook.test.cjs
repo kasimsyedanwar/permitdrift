@@ -7,21 +7,16 @@ const { spawnSync } = require("node:child_process");
 
 // Create an isolated testing directory
 function setup(t) {
-  const dir = fs.mkdtempSync(
-    path.join(os.tmpdir(), "pd-lab-")
-  );
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pd-lab-"));
 
   t.after(() => {
     fs.rmSync(dir, {
       recursive: true,
-      force: true
+      force: true,
     });
   });
 
-  fs.copyFileSync(
-    path.join(__dirname, "hook.js"),
-    path.join(dir, "hook.js")
-  );
+  fs.copyFileSync(path.join(__dirname, "hook.js"), path.join(dir, "hook.js"));
 
   return dir;
 }
@@ -29,26 +24,19 @@ function setup(t) {
 // Execute the hook and verify its response
 function check(dir, config, command, reason) {
   if (config !== null) {
-    fs.writeFileSync(
-      path.join(dir, "simulation.json"),
-      config
-    );
+    fs.writeFileSync(path.join(dir, "simulation.json"), config);
   }
 
-  const result = spawnSync(
-    process.execPath,
-    ["hook.js"],
-    {
-      cwd: dir,
-      encoding: "utf8",
-      timeout: 5000,
-      input: JSON.stringify({
-        hook_event_name: "PreToolUse",
-        tool_name: "Bash",
-        tool_input: { command }
-      })
-    }
-  );
+  const result = spawnSync(process.execPath, ["hook.js"], {
+    cwd: dir,
+    encoding: "utf8",
+    timeout: 5000,
+    input: JSON.stringify({
+      hook_event_name: "PreToolUse",
+      tool_name: "Bash",
+      tool_input: { command },
+    }),
+  });
 
   assert.ifError(result.error);
 
@@ -59,34 +47,23 @@ function check(dir, config, command, reason) {
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason: reason
-        }
+          permissionDecisionReason: reason,
+        },
       }
     : {};
 
-  assert.deepEqual(
-    JSON.parse(result.stdout),
-    expected
-  );
+  assert.deepEqual(JSON.parse(result.stdout), expected);
 
   // Verify diagnostic records
-  const log = fs.readFileSync(
-    path.join(dir, "diagnostics.jsonl"),
-    "utf8"
-  );
+  const log = fs.readFileSync(path.join(dir, "diagnostics.jsonl"), "utf8");
 
-  const last = JSON.parse(
-    log.trim().split("\n").at(-1)
-  );
+  const last = JSON.parse(log.trim().split("\n").at(-1));
 
   assert.equal(last.processId, result.pid);
 
   assert.equal(last.stage, "AUTHORIZATION");
 
-  assert.equal(
-    last.decision,
-    reason ? "DENY" : "ALLOW"
-  );
+  assert.equal(last.decision, reason ? "DENY" : "ALLOW");
 }
 
 // Test configurations
@@ -96,8 +73,7 @@ const outage = '{"simulateOutage":true}';
 
 const marker = "node marker.mjs";
 
-const unavailable =
-  "PermitDrift authorization unavailable.";
+const unavailable = "PermitDrift authorization unavailable.";
 
 // Test 1 — Authorization, outage and recovery
 test("Allow, deny during outage, recover twice", (t) => {
@@ -114,12 +90,7 @@ test("Allow, deny during outage, recover twice", (t) => {
 
 // Test 2 — Unauthorized command
 test("Reject a different command under normal policy", (t) => {
-  check(
-    setup(t),
-    normal,
-    "echo Hello",
-    "Blocked by PermitDrift policy."
-  );
+  check(setup(t), normal, "echo Hello", "Blocked by PermitDrift policy.");
 });
 
 // Tests 3–6 — Invalid configurations
@@ -127,17 +98,9 @@ for (const [name, config] of [
   ["Missing file", null],
   ["Malformed JSON", "{"],
   ["Missing setting", "{}"],
-  [
-    "String instead of boolean",
-    '{"simulateOutage":"false"}'
-  ]
+  ["String instead of boolean", '{"simulateOutage":"false"}'],
 ]) {
   test(name, (t) => {
-    check(
-      setup(t),
-      config,
-      marker,
-      "Invalid simulation configuration."
-    );
+    check(setup(t), config, marker, "Invalid simulation configuration.");
   });
 }
