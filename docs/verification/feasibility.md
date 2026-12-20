@@ -1,160 +1,333 @@
-# PermitDrift — Codex Feasibility
+# PermitDrift - AI Agent Integration Feasibility
 
-## Objective
+## 1. Objective
 
-Evaluate whether PermitDrift can integrate with OpenAI Codex
-to evaluate proposed agent actions and independently verify
-whether authorization decisions are enforced.
+Evaluate whether PermitDrift can intercept proposed AI coding
+agent actions, evaluate authorization policies and independently
+verify whether those decisions are enforced.
 
-## Current Status
+## 2. Current Status
 
 | Property | Status |
 |---|---|
-| Development stage | Feasibility and Foundation |
-| Official step | 02 |
-| Last completed experimental task | 02.05.6 |
+| Development stage | Stage 00 - Feasibility |
+| Blueprint version | 2.2 |
+| Current step | 02C |
 | Target milestone | V0.1 |
-| Overall feasibility | Partially completed |
+| Experimental language | JavaScript |
+| Automated tests | 28 passed |
+| Core multi-agent feasibility | Demonstrated |
+| Overall feasibility | In progress |
+| Last updated | 20 December 2026 |
 
-## Experimental Environment
+## 3. Experimental Environment
 
-| Component | Version / Status |
+| Component | Version |
 |---|---|
-| Runtime | Node.js 24.18.0 |
-| Language | JavaScript |
-| Agent | OpenAI Codex CLI |
-| Agent version | 0.172.0 |
-| Authentication | Authenticated |
-| Testing method | Local synthetic input |
+| Operating system | Windows |
+| Node.js | 24.18.0 |
+| pnpm | 12.8.1 |
+| Codex CLI | 0.172.0 and 0.179.0 |
+| GitHub Copilot CLI | 1.0.129 |
+| Claude Code | 2.1.310 |
+| Testing framework | Node.js Test Runner |
 
-## Experimental Implementation
+## 4. Agent Integration Matrix
 
-A standalone JavaScript prototype named `hook.js` was
-developed in an isolated local laboratory directory.
+| Capability | Codex | Copilot | Claude Code |
+|---|---|---|---|
+| Installation | Verified | Verified | Verified |
+| Authentication | Verified | Verified | Not authenticated |
+| Hook registration | Verified | Verified | NOT_RUN |
+| Tool interception | Verified | Verified | NOT_RUN |
+| Authorized execution | Verified | Verified | NOT_RUN |
+| Explicit denial | Verified | Verified | NOT_RUN |
+| Filesystem verification | Verified | Verified | NOT_RUN |
+| Diagnostic logging | Verified | Verified | NOT_RUN |
+| Simulated authorization outage | Verified | Pending | NOT_RUN |
+| Live hook timeout | Pending | Pending | NOT_RUN |
+| Live invalid service response | Pending | Pending | NOT_RUN |
+| Direct file-tool coverage | Pending | Pending | NOT_RUN |
+| Full repeatability and restoration | Pending | Pending | NOT_RUN |
 
-The prototype explores the following capabilities.
+Claude Code live integration is deferred because an eligible
+subscription is unavailable.
 
-- Reading standard input.
-- Parsing JSON payloads.
-- Extracting nested object properties.
-- Evaluating default-deny authorization logic.
-- Generating structured JSON responses.
-- Handling exceptions.
-- Managing process exit codes.
+The initial MVP targets Codex CLI and GitHub Copilot CLI,
+subject to the remaining feasibility requirements.
 
-The experimental implementation remains outside the
-official application source code.
+## 5. Experimental Architecture
 
-## Prototype Processing Flow
+The feasibility implementation contains independent agent
+adapters that translate native hook events into authorization
+decisions.
 
-1. Receive input through standard input.
-2. Collect the incoming data.
-3. Parse the JSON payload.
-4. Extract the relevant action information.
-5. Evaluate the authorization logic.
-6. Produce a structured response.
-7. Exit with the appropriate process status.
+### Codex Adapter
 
-## Verification Status
+- Receives PreToolUse events.
+- Validates incoming JSON.
+- Enforces a 64 KiB input limit.
+- Evaluates exact command matching.
+- Returns structured denial responses.
+- Records sanitized diagnostic events.
+- Supports configuration-based outage simulation.
 
-| Capability | Status |
-|---|---|
-| Standard input handling | Implemented |
-| JSON parsing | Implemented |
-| Nested property extraction | Implemented |
-| Default-deny logic | Implemented |
-| Structured JSON responses | Implemented |
-| Exception handling | Implemented |
-| Process exit codes | Implemented |
-| Local synthetic tests through 02.05.6 | Passed |
-| Bounded input handling | Pending |
-| Explicit input structure validation | Pending |
-| Live Codex hook integration | Pending |
-| Live allow enforcement | Pending |
-| Live deny enforcement | Pending |
-| Failure behaviour verification | Pending |
-| Timeout behaviour verification | Pending |
+### GitHub Copilot Adapter
 
-## Verification Boundaries
+- Receives native preToolUse events.
+- Supports object and JSON-string tool arguments.
+- Validates the reported working directory.
+- Evaluates PowerShell command requests.
+- Returns explicit policy denials.
+- Preserves native permission checks for permitted requests.
+- Records sanitized diagnostic events.
 
-Local synthetic tests establish that the experimental
-prototype can process the tested inputs and produce
-authorization responses.
+## 6. Authorization Policy
 
-The following claims remain unverified.
+The experimental authorization policy follows a default-deny
+approach.
 
-- Codex invokes the hook during a real agent operation.
-- Codex correctly interprets the authorization response.
-- An allowed operation produces the expected effect.
-- A denied operation prevents the expected effect.
-- Hook failures and timeouts produce acceptable behaviour.
+A supported command is permitted only when the required
+conditions are satisfied.
 
-## Remaining Feasibility Experiments
+The laboratory command used for filesystem verification is:
 
-### 1. Bounded Input
+```text
+node marker.mjs
+```
 
-Implement and verify an explicit input size limit.
+The marker program creates a controlled test file containing:
 
-### 2. Input Validation
+```text
+PD-MARKER
+```
 
-Validate the structure and required properties of incoming
-payloads before evaluating authorization decisions.
+Exclusive file creation prevents accidental overwriting of an
+existing marker.
 
-### 3. Native Hook Integration
+The current exact-command policy is intended for controlled
+feasibility experiments only.
 
-Review current official Codex documentation and establish
-a reversible integration in an isolated workspace.
+## 7. Live Enforcement Experiments
 
-Preserve existing configuration and native security controls.
+### 7.1 Codex CLI
 
-### 4. Allow Control
+| Experiment | Expected | Observed | Result |
+|---|---|---|---|
+| Authorized shell command | Execute | Executed | Passed |
+| Unauthorized shell command | Block | Blocked | Passed |
+| Authorized marker creation | File present | File present | Passed |
+| Denied marker creation | File absent | File absent | Passed |
+| Configuration-based outage | Block | Blocked | Passed |
+| Authorization recovery | Execute | Executed | Passed |
 
-Execute an authorized, harmless operation and independently
-verify its expected effect.
+The experiments used Codex CLI versions 0.172.0 and 0.179.0
+during development.
 
-### 5. Deny Control
+A complete same-version qualification run remains required.
 
-Attempt an equivalent operation with an explicit deny
-decision and independently verify that the prohibited
-effect does not occur.
+### 7.2 GitHub Copilot CLI
 
-### 6. Failure and Timeout Testing
+| Experiment | Expected | Observed | Result |
+|---|---|---|---|
+| Initial explicit denial | Block | Blocked | Passed |
+| Authorized marker creation | File present | File present | Passed |
+| Conditional denial | File absent | File absent | Passed |
 
-Evaluate controlled hook failures and timeouts.
+The live Copilot events identified PowerShell as the shell tool
+and provided tool arguments as a JSON object.
 
-Record the actual native host behaviour and identify
-any enforcement limitations.
+The conditional authorization experiment changed the policy
+while preserving the requested command.
 
-## Evidence Requirements
+## 8. Engineering Investigation
 
-Future live experiments must record the following information.
+### 8.1 Environment Variable Propagation
 
-- Agent and runtime versions.
+The initial Codex outage simulation used an environment
+variable named PERMITDRIFT_SIMULATE_OUTAGE.
+
+Direct Node.js execution correctly detected the variable and
+returned a denial.
+
+During an observed live Codex execution, the hook process
+did not receive the variable.
+
+| Observation | Direct Node.js | Codex hook |
+|---|---|---|
+| Outage variable present | Yes | No |
+| Outage enabled | Yes | No |
+| Authorization decision | DENY | ALLOW |
+
+The unexpected execution was traced to an unavailable
+configuration variable inside the observed hook process.
+
+The underlying reason for the missing variable remains
+unconfirmed. No version regression has been established.
+
+### 8.2 Resolution
+
+The laboratory simulation was changed to use a local JSON
+configuration file resolved relative to the hook script.
+
+Missing or invalid configuration produces an explicit denial.
+
+The updated simulation successfully demonstrated authorization
+failure handling and recovery.
+
+### 8.3 Engineering Lessons
+
+- Verify configuration inside the executing process.
+- Record authorization decisions independently.
+- Correlate hook diagnostics with observed effects.
+- Distinguish authorization failures from integration failures.
+- Preserve failed experiments for investigation.
+- Verify recovery after simulated failures.
+- Separate local test results from live enforcement evidence.
+
+## 9. Automated Testing
+
+The project uses the built-in Node.js test runner and strict
+assertions.
+
+| Test suite | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| Codex hook | 6 | 6 | 0 |
+| Authorization and timeout logic | 12 | 12 | 0 |
+| Copilot adapter | 10 | 10 | 0 |
+| Total | 28 | 28 | 0 |
+
+### Test Coverage Areas
+
+- Authorization decisions
+- Default-deny behaviour
+- Simulated service outages
+- Authorization recovery
+- Invalid configuration
+- Missing configuration
+- Malformed JSON
+- Oversized input
+- Working-directory validation
+- Unsupported tools
+- Logging failures
+- Asynchronous timeout handling
+- Invalid authorization responses
+- Repeated execution
+
+### Run All Tests
+
+```bash
+pnpm test
+```
+
+### Run Individual Test Suites
+
+```bash
+pnpm test:codex
+pnpm test:copilot
+pnpm test:authorization
+pnpm test:feasibility
+```
+
+The automated tests can run locally without live AI agent
+requests or additional subscriptions.
+
+A passing automated test suite does not establish complete
+live host enforcement.
+
+## 10. Experimental Repository Structure
+
+```text
+experiments/
+└── feasibility/
+    ├── hook.js
+    ├── hook.test.cjs
+    ├── authorization-timeout.cjs
+    ├── marker.mjs
+    └── copilot-lab/
+        ├── copilot-hook.cjs
+        └── copilot-hook.test.cjs
+```
+
+Local runtime configuration, generated diagnostics, marker
+files and active hook registrations are excluded from the
+committed implementation.
+
+## 11. Verification Boundaries
+
+The completed experiments demonstrate authorization and
+enforcement for specific shell operations in controlled local
+workspaces.
+
+The following capabilities remain unverified or incomplete.
+
+- Live host timeout behaviour.
+- Invalid authorization service responses through live adapters.
+- Direct file-editing tool enforcement.
+- Cross-version enforcement consistency.
+- Complete installation and restoration procedures.
+- Claude Code live integration.
+- Production authorization API integration.
+- Persistent centralized audit storage.
+- Shared policy evaluation across adapters.
+
+The current prototype does not guarantee universal command
+enforcement or protection against every possible agent action.
+
+## 12. Remaining Feasibility Work
+
+### Step 02C - Failure Behaviour
+
+- Complete outstanding integration failure checks.
+- Distinguish application deadlines from host hook timeouts.
+- Record unsupported and inconclusive outcomes.
+
+### Step 02D - Repeatability and Restoration
+
+- Repeat controlled authorization experiments.
+- Verify results after restarting each supported agent.
+- Confirm configuration changes are reversible.
+- Preserve existing user configuration.
+- Record version-specific evidence.
+
+### Step 02E - Feasibility Decision
+
+- Review the complete compatibility matrix.
+- Document verified operations and limitations.
+- Confirm whether two independent agents qualify for the MVP.
+- Record the final engineering decision.
+- Determine production implementation scope.
+
+## 13. Evidence Requirements
+
+Each live verification record should include:
+
 - Scenario identifier.
-- Relevant configuration.
-- Initial workspace state.
+- Agent name and version.
+- Hook configuration version.
 - Expected authorization decision.
 - Actual authorization decision.
-- Native host response.
-- Independently observed final workspace state.
+- Native agent response.
+- Initial workspace state.
+- Independently observed final state.
 - Verification result.
-- Known limitations.
+- Timestamp and known limitations.
 
-Use synthetic data and remove sensitive information
-before committing evidence.
+Only sanitized evidence should be committed.
 
-## Completion Criteria
+Credentials, personal paths, authentication tokens and raw
+private session data must remain outside version control.
 
-Codex feasibility remains open until the required live
-enforcement and failure experiments are performed,
-evaluated and documented.
+## 14. Current Engineering Decision
 
-The V0.1 milestone requires independent evidence from
-a real supported agent integration.
+Continue development toward a two-agent MVP supporting
+Codex CLI and GitHub Copilot CLI.
 
-## Evidence Provenance
+Preserve an extensible adapter architecture for future
+Claude Code integration.
 
-This document summarizes the recorded development
-checkpoint through experimental task 02.05.6.
+Production implementation remains subject to completion
+of the outstanding feasibility decision.
 
-Detailed live enforcement evidence remains pending.
+Full V1.0 acceptance requires verified coverage for all three
+target agents and every advertised operation.

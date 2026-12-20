@@ -60,3 +60,13 @@ cdk.out/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Feasibility runtime artifacts
+experiments/feasibility/**/*.jsonl
+experiments/feasibility/**/simulation.json
+experiments/feasibility/**/permitdrift-test.txt
+experiments/feasibility/**/evidence-*.txt
+experiments/feasibility/**/backups/
+
+# Local Copilot experiment hooks
+experiments/feasibility/**/.github/hooks/

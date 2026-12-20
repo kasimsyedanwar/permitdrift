@@ -6,5 +6,12 @@
   "packageManager": "pnpm@12.8.1",
   "engines": {
     "node": ">=24.18.0 <25"
+  },
+  "scripts": {
+    "test": "pnpm run test:feasibility",
+    "test:feasibility": "node --test experiments/feasibility/hook.test.cjs experiments/feasibility/authorization-timeout.cjs experiments/feasibility/copilot-lab/copilot-hook.test.cjs",
+    "test:codex": "node --test experiments/feasibility/hook.test.cjs",
+    "test:copilot": "node --test experiments/feasibility/copilot-lab/copilot-hook.test.cjs",
+    "test:authorization": "node --test experiments/feasibility/authorization-timeout.cjs"
   }
 }
