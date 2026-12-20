@@ -70,3 +70,9 @@ experiments/feasibility/**/backups/
 
 # Local Copilot experiment hooks
 experiments/feasibility/**/.github/hooks/
+
+# Local documentation and engineering notes
+*.md
+
+# Keep the root README on GitHub
+!/README.md

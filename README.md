@@ -1,24 +1,35 @@
 # PermitDrift
 
-AI agent authorization and enforcement verification platform.
+PermitDrift is an AI agent authorization and enforcement
+verification platform.
 
-## Overview
+It helps developers define which actions AI agents are
+permitted to perform and independently verify whether
+those authorization decisions are enforced correctly.
 
-PermitDrift is designed to help developers define what AI agents
-are permitted to do and verify whether those permissions are
-enforced correctly.
+The project currently includes experimental integrations
+with OpenAI Codex CLI and GitHub Copilot CLI.
 
-AI coding agents can modify files, execute commands and interact
-with external services. PermitDrift aims to evaluate these actions
-against authorization policies and independently verify their
-actual outcomes.
+## How to Run
 
-Its primary purpose is to identify discrepancies between expected
-authorization behaviour and observed agent behaviour.
+### Prerequisites
 
-## Getting Started
+- Node.js 24.18.0 or later within version 24
+- pnpm 12.8.1
 
-PermitDrift is currently under active development.
+### Installation
 
-Installation instructions, configuration details and usage
-examples will be available with the first runnable release.
+```bash
+git clone https://github.com/kasimsyedanwar/permitdrift.git
+cd permitdrift
+pnpm install --frozen-lockfile
+```
+
+### Run Tests
+
+```bash
+pnpm test
+```
+
+The automated tests run locally without requiring AI agent
+subscriptions or API credentials.
